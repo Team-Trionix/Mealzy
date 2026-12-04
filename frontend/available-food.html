@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Available Food Donations — Mealzy</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="page-available-food">
+  <div id="navbar">
+    <header class="topbar">
+      <div class="topbar-in">
+        <a href="index.html" class="brand"><div class="brand-logo-mark" style="width:38px;height:38px;border-radius:11px;" aria-hidden="true"><svg width="21" height="21" viewBox="0 0 24 24" fill="#ffffff"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></div><span>Mealzy</span></a>
+        <nav class="top-links" aria-label="Primary navigation">
+          <a href="index.html"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg><span>Home</span></a>
+          <a href="available-food.html" class="active" aria-current="page"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg><span>Browse food</span></a>
+          <a href="contact.html"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg><span>Contact</span></a>
+          <a href="guide.html"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg><span>How it works</span></a>
+          <a href="about.html"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>About</span></a>
+        </nav>
+        <div class="top-cta">
+          <a class="btn" href="login.html">Sign in</a>
+          <a class="btn btn-primary" href="register.html">Register</a>
+        </div>
+      </div>
+    </header>
+  </div>
+
+  <main class="page">
+    <div class="page-head">
+      <div>
+        <h1>Available Food Donations</h1>
+        <p class="lede">Fresh surplus meals and ingredients ready to be rescued before the pickup deadline.</p>
+      </div>
+      <div class="actions">
+        <a href="login.html" class="btn btn-outline">Claim Food / Sign In</a>
+      </div>
+    </div>
+
+    <!-- Filters & Search  -->
+    <div class="filters inline-75fbbdadd2">
+      <div class="search-box">
+        <span id="searchIc"></span>
+        <input type="text" id="search" placeholder="Search food, donor or area..." aria-label="Search" />
+      </div>
+      <select id="typeFilter" aria-label="Food category">
+        <option value="">All Categories</option>
+      </select>
+      <select id="locationFilter" aria-label="Location">
+        <option value="">All Locations</option>
+      </select>
+      <select id="statusFilter" aria-label="Status">
+        <option value="">Any Status</option>
+        <option value="available">Available Now</option>
+        <option value="few">Few Portions Left</option>
+        <option value="unavailable">Closed / Fully Claimed</option>
+      </select>
+      <select id="sortBy" aria-label="Sort">
+        <option value="deadline">Closing Soonest</option>
+        <option value="quantity">Most Portions</option>
+        <option value="name">Name A to Z</option>
+      </select>
+    </div>
+
+    <div class="result-line">
+      <span id="resultCount">Loading listings…</span>
+      <span id="lastUpdated"></span>
+    </div>
+
+    <div class="tags" id="tags"></div>
+    <div id="emptyBox" hidden></div>
+  </main>
+  <div id="footer">
+    <footer class="app-global-footer">
+      <div class="footer-wrap">
+        <div class="footer-columns">
+          <div class="footer-col brand-col">
+            <a href="index.html" class="footer-brand">
+              <div class="brand-logo-mark" style="width:36px;height:36px;border-radius:10px;" aria-hidden="true"><svg width="19" height="19" viewBox="0 0 24 24" fill="#ffffff"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></div>
+              <span>Mealzy</span>
+            </a>
+            <p class="footer-text">
+              Connecting surplus food from restaurants, bakeries, and kitchens with local charities and communities across Bangladesh.
+            </p>
+            <div class="footer-pills">
+              <span class="f-pill">🌱 Zero Food Waste</span>
+              <span class="f-pill">❤️ Hunger Relief</span>
+              <span class="f-pill">📍 Dhaka, Bangladesh</span>
+            </div>
+          </div>
+          <div class="footer-col">
+            <h4>Quick Links</h4>
+            <a href="index.html">Home</a>
+            <a href="contact.html">Contact Us</a>
+            <a href="guide.html">How It Works</a>
+            <a href="about.html">About Us</a>
+          </div>
+          <div class="footer-col">
+            <h4>Portals</h4>
+            <a href="login.html">Sign In</a>
+            <a href="register.html">Register Account</a>
+            <a href="available-food.html">Browse Food</a>
+            <a href="contact.html">Help &amp; Support</a>
+          </div>
+          <div class="footer-col">
+            <h4>Contact &amp; Support</h4>
+            <p>📍 Dhanmondi, Dhaka - 1209, Bangladesh</p>
+            <p>📞 +880 1700-000000</p>
+            <p>✉️ support@mealzy.org</p>
+            <p>⏰ 24/7 Surplus Pickup Support</p>
+          </div>
+        </div>
+        <div class="footer-bottom">
+          <span>&copy; 2026 Mealzy. All rights reserved. Fighting hunger and eliminating food waste together.</span>
+          <div class="footer-sub-links">
+            <a href="index.html">Home</a>
+            <a href="contact.html">Contact</a>
+            <a href="about.html">About</a>
+            <a href="guide.html">Guide</a>
+          </div>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <script src="js/auth.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/foods.js"></script>
+  <script>
+    let all = [];
+    document.getElementById("searchIc").innerHTML = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>';
+    document.getElementById("typeFilter").innerHTML += FOOD_TYPES.map((t) => `<option value="${t}">${t}</option>`).join("");
+
+    function populateLocations(list) {
+      const locSet = new Set();
+      list.forEach(f => {
+        if (f.location) {
+          const area = f.location.split(",")[0].trim();
+          locSet.add(area);
+        }
+      });
+      const locSelect = document.getElementById("locationFilter");
+      locSelect.innerHTML = `<option value="">All Locations</option>` +
+        Array.from(locSet).sort().map(l => `<option value="${esc(l)}">${esc(l)}</option>`).join("");
+    }
+
+    function render() {
+      const q = document.getElementById("search").value.trim().toLowerCase();
+      const type = document.getElementById("typeFilter").value;
+      const loc = document.getElementById("locationFilter").value.toLowerCase();
+      const status = document.getElementById("statusFilter").value;
+      const sort = document.getElementById("sortBy").value;
+
+      const list = all.filter((f) => {
+        const text = (f.name + " " + f.donor + " " + f.location).toLowerCase();
+        const matchesQ = !q || text.includes(q);
+        const matchesType = !type || f.type === type;
+        const matchesLoc = !loc || f.location.toLowerCase().includes(loc);
+        const matchesStatus = !status || foodStatus(f).key === status;
+        return matchesQ && matchesType && matchesLoc && matchesStatus;
+      });
+
+      list.sort((a, b) => {
+        const ao = foodStatus(a).key === "unavailable", bo = foodStatus(b).key === "unavailable";
+        if (ao !== bo) return ao ? 1 : -1;
+        if (sort === "quantity") return b.quantity - a.quantity;
+        if (sort === "name") return a.name.localeCompare(b.name);
+        return new Date(a.deadline) - new Date(b.deadline);
+      });
+
+      document.getElementById("tags").innerHTML = list.map(tagCard).join("");
+      const empty = document.getElementById("emptyBox");
+      empty.hidden = list.length > 0;
+      empty.innerHTML = emptyState(
+        "search",
+        "Nothing matches those filters",
+        "Try clearing your search keyword or switching category."
+      );
+      document.getElementById("resultCount").textContent = `${list.length} ${list.length === 1 ? "listing" : "listings"} found`;
+    }
+
+    async function loadFoods() {
+      try {
+        all = await api.getFoods();
+        populateLocations(all);
+        render();
+        document.getElementById("lastUpdated").textContent = "Live sync • " + new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      } catch (e) {
+        showToast(e.message, "error");
+      }
+    }
+
+    ["search", "typeFilter", "locationFilter", "statusFilter", "sortBy"].forEach((id) =>
+      document.getElementById(id).addEventListener("input", render)
+    );
+    live(loadFoods);
+  </script>
+</body>
+</html>
