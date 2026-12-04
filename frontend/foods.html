@@ -1,0 +1,136 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Browse Food Board — Mealzy</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  
+  
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="page-foods app-sub">
+  <aside class="sidebar">
+    <div class="sidebar-brand"><div class="brand-logo-mark"><svg width="18" height="18" viewBox="0 0 24 24" fill="#ffffff"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></div>Mealzy</div>
+    <nav class="sidebar-nav">
+      <a href="recipient-dashboard.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>Dashboard</a>
+      <a href="foods.html" class="active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>Browse Food Board</a>
+      <a href="recipient-requests.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>My Requests</a>
+      <a href="recipient-pickups.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>Pickup Schedule</a>
+      <a href="recipient-profile.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Organization Profile</a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-profile">
+        <div class="user-avatar" id="sidebarAvatar">F</div>
+        <div class="user-info"><strong id="sidebarName">Food Recipient</strong><small>Food Recipient</small></div>
+      </div>
+      <a href="login.html" class="btn btn-logout" id="logoutBtn" onclick="if(window.Auth&&Auth.signOut){Auth.signOut();return false;}">Sign Out</a>
+    </div>
+  </aside>
+  <main class="main-content">
+    <div class="top-bar">
+      <div class="page-title-wrap"><h1>🍱 Browse Food Board</h1><p>Surplus meals from local businesses. Claim before they expire.</p></div>
+      <div class="top-actions"></div>
+    </div>
+    <div class="panel">
+      <div class="search-filter-bar">
+        <input type="text" id="search" placeholder="Search food, restaurant or area..."/>
+        <select id="typeFilter"><option value="">All Categories</option></select>
+        <select id="locationFilter"><option value="">All Locations</option></select>
+        <select id="sortBy"><option value="deadline">Closing Soonest</option><option value="quantity">Most Portions</option><option value="name">Name A to Z</option></select>
+      </div>
+      <div class="result-line"><span id="resultCount">Loading listings…</span><span class="live-dot" id="lastUpdated">Live sync</span></div>
+      <div class="food-grid" id="foodGrid"></div>
+    </div>
+  </main>
+  <script src="js/auth.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/foods.js"></script>
+  <script>
+
+    function initSidebar(role) {
+      let u = null;
+      try {
+        u = (typeof Auth !== 'undefined' && Auth.requireRole) ? Auth.requireRole(role) : null;
+      } catch(e){}
+      if (u) {
+        document.getElementById("sidebarName").textContent = u.name || role;
+        document.getElementById("sidebarAvatar").textContent = (u.name || role)[0].toUpperCase();
+      }
+      const b = document.getElementById("logoutBtn");
+      if (b) {
+        b.addEventListener("click", (e) => {
+          e.preventDefault();
+          if (typeof Auth !== "undefined" && Auth.signOut) { Auth.signOut(); }
+          else { sessionStorage.clear(); localStorage.clear(); location.href = "login.html"; }
+        });
+      }
+      return u;
+    }
+
+    const user=initSidebar("recipient");
+    let allFoods=[];
+    document.getElementById("typeFilter").innerHTML+=FOOD_TYPES.map(t=>`<option value="${t}">${t}</option>`).join("");
+    function populateLocations(list){
+      const s=new Set(); list.forEach(f=>{if(f.location)s.add(f.location.split(",")[0].trim());});
+      document.getElementById("locationFilter").innerHTML=`<option value="">All Locations</option>`+Array.from(s).sort().map(l=>`<option value="${esc(l)}">${esc(l)}</option>`).join("");
+    }
+    function getFoodStatus(f){
+      if(f.quantity<=0) return {key:"unavailable",label:"Fully Claimed",cls:"pill-unavailable"};
+      const h=(new Date(f.deadline)-new Date())/3600000;
+      if(h<=0) return {key:"unavailable",label:"Expired",cls:"pill-unavailable"};
+      if(h<=2||f.quantity<=5) return {key:"few",label:h<=2?"Urgent":"Few Left",cls:"pill-few"};
+      return {key:"available",label:"Available",cls:"pill-available"};
+    }
+    function renderFoods(){
+      const q=document.getElementById("search").value.trim().toLowerCase();
+      const type=document.getElementById("typeFilter").value;
+      const loc=document.getElementById("locationFilter").value.toLowerCase();
+      const sort=document.getElementById("sortBy").value;
+      const filtered=allFoods.filter(f=>{
+        const text=(f.name+" "+f.donor+" "+f.location).toLowerCase();
+        return(!q||text.includes(q))&&(!type||f.type===type)&&(!loc||f.location.toLowerCase().includes(loc));
+      });
+      filtered.sort((a,b)=>{
+        const au=getFoodStatus(a).key==="unavailable",bu=getFoodStatus(b).key==="unavailable";
+        if(au!==bu) return au?1:-1;
+        if(sort==="quantity") return b.quantity-a.quantity;
+        if(sort==="name") return a.name.localeCompare(b.name);
+        return new Date(a.deadline)-new Date(b.deadline);
+      });
+      document.getElementById("resultCount").textContent=`${filtered.length} ${filtered.length===1?"meal":"meals"} available`;
+      if(!filtered.length){document.getElementById("foodGrid").innerHTML=`<div class="empty inline-068a8ddc17"><div class="icon">🔍</div><h3>No meals match your search</h3><p>Try adjusting your filters.</p></div>`;return;}
+      document.getElementById("foodGrid").innerHTML=filtered.map(f=>{
+        const st=getFoodStatus(f);
+        const h=Math.max(0,Math.floor((new Date(f.deadline)-new Date())/3600000));
+        const timeText=h>0?`${h}h left`:"Expired";
+        const pct=Math.min(100,(f.quantity/Math.max(f.quantity+15,30))*100);
+        return `<div class="food-card">
+          <div class="card-img">${f.image?`<img src="${esc(f.image)}" alt="${esc(f.name)}"/>`:esc(f.icon||"🍱")}<span class="${st.cls}">${st.label}</span></div>
+          <div class="card-body">
+            <div class="card-title">${esc(f.name)}</div>
+            <div class="card-meta">🏠 ${esc(f.donor||"")} &nbsp;📍 ${esc(f.location||"")}</div>
+            <div class="card-info">
+              <div class="info-item"><span>Portions</span><strong>${f.quantity}</strong></div>
+              <div class="info-item"><span>Closes In</span><strong class="${h<=2?"deadline-urgent":""}">${timeText}</strong></div>
+            </div>
+            <div class="meter food-meter"><i data-progress-width="${Math.round(pct)}" class="${pct<30?"meter-fill-low":""}"></i></div>
+            <button class="btn btn-claim-card" ${st.key==="unavailable"?"disabled":""} onclick="window.location.href='recipient-request.html?id=${encodeURIComponent(f.id)}'">${st.key==="unavailable"?"Fully Claimed":"Claim Portions →"}</button>
+          </div>
+        </div>`;
+      }).join("");
+      applyProgressWidths(document.getElementById("foodGrid"));
+    }
+    async function loadFoods(){
+      try{
+        allFoods=await api.getFoods(); populateLocations(allFoods); renderFoods();
+        const now=new Date(); document.getElementById("lastUpdated").textContent=`Live • ${now.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})}`;
+      }catch(e){document.getElementById("foodGrid").innerHTML=`<div class="empty inline-068a8ddc17"><div class="icon">⚠️</div><h3>Could not load food items</h3><p>Please refresh the page.</p></div>`;}
+    }
+    ["search","typeFilter","locationFilter","sortBy"].forEach(id=>document.getElementById(id).addEventListener("input",renderFoods));
+    loadFoods();
+  </script>
+</body>
+</html>

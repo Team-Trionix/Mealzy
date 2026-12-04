@@ -1,0 +1,93 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Donation History — Mealzy</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  
+  
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="page-donor-history app-sub">
+  <aside class="sidebar">
+    <div class="sidebar-brand"><div class="brand-logo-mark"><svg width="18" height="18" viewBox="0 0 24 24" fill="#ffffff"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></div>Mealzy</div>
+    <nav class="sidebar-nav">
+      <a href="donor-dashboard.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>Dashboard</a>
+      <a href="donor-add-food.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>Add New Food</a>
+      <a href="donor-listings.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><line x1="22" y1="6" x2="2" y2="6"/><line x1="22" y1="10" x2="2" y2="10"/></svg>My Listings</a>
+      <a href="donor-requests.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>Incoming Requests</a>
+      <a href="donor-pickups.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>Pickup Tracking</a>
+      <a href="donor-history.html" class="active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>Donation History</a>
+      <a href="donor-profile.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Organization Profile</a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-profile">
+        <div class="user-avatar" id="sidebarAvatar">F</div>
+        <div class="user-info"><strong id="sidebarName">Food Donor</strong><small>Food Donor</small></div>
+      </div>
+      <a href="login.html" class="btn btn-logout" id="logoutBtn" onclick="if(window.Auth&&Auth.signOut){Auth.signOut();return false;}">Sign Out</a>
+    </div>
+  </aside>
+  <main class="main-content">
+    <div class="top-bar">
+      <div class="page-title-wrap"><h1>Donation History</h1><p>Every donation that was collected.</p></div>
+      <div class="top-actions"></div>
+    </div>
+    <div class="panel inline-49f14f8f83">
+      <div class="filter-row">
+        <div class="field"><label for="from">From</label><input id="from" type="date"/></div>
+        <div class="field"><label for="to">To</label><input id="to" type="date"/></div>
+        <button class="btn btn-action btn-outline inline-2517a51bbd" id="clearBtn">Clear dates</button>
+      </div>
+      <div class="stats-row inline-155a4936a1">
+        <div class="stat-mini"><div class="stat-mini-icon amber">📦</div><div><h3 id="hCount">–</h3><small>Donations</small></div></div>
+        <div class="stat-mini"><div class="stat-mini-icon green">❤️</div><div><h3 id="hMeals">–</h3><small>Meals donated</small></div></div>
+        <div class="stat-mini"><div class="stat-mini-icon teal">👥</div><div><h3 id="hOrgs">–</h3><small>Organizations helped</small></div></div>
+      </div>
+    </div>
+    <div class="panel"><div id="holder"></div></div>
+  </main>
+  <script src="js/auth.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/api.js"></script>
+  <script>
+
+    function initSidebar(role) {
+      let u = null;
+      try { u = (typeof Auth !== 'undefined' && Auth.requireRole) ? Auth.requireRole(role) : null; } catch(e){}
+      if (u) {
+        document.getElementById("sidebarName").textContent = u.name || role;
+        document.getElementById("sidebarAvatar").textContent = (u.name || role)[0].toUpperCase();
+      }
+      const b = document.getElementById("logoutBtn");
+      if (b) {
+        b.addEventListener("click", (e) => {
+          e.preventDefault();
+          if (typeof Auth !== "undefined" && Auth.signOut) { Auth.signOut(); }
+          else { sessionStorage.clear(); localStorage.clear(); location.href = "login.html"; }
+        });
+      }
+      return u;
+    }
+
+    const user=initSidebar("donor"); let all=[];
+    function render(){
+      const from=document.getElementById("from").value,to=document.getElementById("to").value;
+      const start=from?new Date(from+"T00:00:00"):new Date(0),end=to?new Date(to+"T23:59:59"):new Date(8.64e15);
+      const list=all.filter(r=>new Date(r.collectedAt)>=start&&new Date(r.collectedAt)<=end);
+      document.getElementById("hCount").textContent=list.length;
+      document.getElementById("hMeals").textContent=list.reduce((a,r)=>a+r.quantity,0);
+      document.getElementById("hOrgs").textContent=new Set(list.map(r=>r.recipient)).size;
+      document.getElementById("holder").innerHTML=list.length
+        ?`<div class="table-wrap"><table><thead><tr><th>Collected</th><th>Food</th><th>Recipient</th><th>Portions</th></tr></thead><tbody>${list.map(r=>`<tr><td>${formatDateTime(r.collectedAt)}</td><td><div class="cell-main"><span class="thumb">${r.image?`<img src="${r.image}" alt=""/>`:r.icon}</span>${esc(r.foodName)}</div></td><td>${orgName(r.recipient,r.recipientVerified)}</td><td><strong>${r.quantity}</strong></td></tr>`).join("")}</tbody></table></div>`
+        :`<div class="empty"><div class="icon">📊</div><h3>No donations in this period</h3><p>Collected donations will be listed here.</p></div>`;
+    }
+    async function load(){ try{all=(await api.getDonorRequests()).filter(r=>r.status==="collected").sort((a,b)=>new Date(b.collectedAt)-new Date(a.collectedAt));render();}catch(e){showToast(e.message,"error");} }
+    ["from","to"].forEach(id=>document.getElementById(id).addEventListener("input",render));
+    document.getElementById("clearBtn").addEventListener("click",()=>{document.getElementById("from").value="";document.getElementById("to").value="";render();});
+    if(user) live(load);
+  </script>
+</body>
+</html>

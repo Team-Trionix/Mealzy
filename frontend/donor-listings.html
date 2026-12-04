@@ -1,0 +1,102 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>My Listings — Mealzy</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  
+  
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="page-donor-listings app-sub">
+  <aside class="sidebar">
+    <div class="sidebar-brand"><div class="brand-logo-mark"><svg width="18" height="18" viewBox="0 0 24 24" fill="#ffffff"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></div>Mealzy</div>
+    <nav class="sidebar-nav">
+      <a href="donor-dashboard.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>Dashboard</a>
+      <a href="donor-add-food.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>Add New Food</a>
+      <a href="donor-listings.html" class="active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><line x1="22" y1="6" x2="2" y2="6"/><line x1="22" y1="10" x2="2" y2="10"/></svg>My Listings</a>
+      <a href="donor-requests.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>Incoming Requests</a>
+      <a href="donor-pickups.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>Pickup Tracking</a>
+      <a href="donor-history.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>Donation History</a>
+      <a href="donor-profile.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Organization Profile</a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-profile">
+        <div class="user-avatar" id="sidebarAvatar">F</div>
+        <div class="user-info"><strong id="sidebarName">Food Donor</strong><small>Food Donor</small></div>
+      </div>
+      <a href="login.html" class="btn btn-logout" id="logoutBtn" onclick="if(window.Auth&&Auth.signOut){Auth.signOut();return false;}">Sign Out</a>
+    </div>
+  </aside>
+  <main class="main-content">
+    <div class="top-bar">
+      <div class="page-title-wrap"><h1>My Listings</h1><p>Pause a listing to hide it from the board without losing it.</p></div>
+      <div class="top-actions"><a href="donor-add-food.html" class="btn btn-action btn-primary">+ Add Food</a></div>
+    </div>
+    <div class="panel"><div id="holder"></div></div>
+  </main>
+  <script src="js/auth.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/foods.js"></script>
+  <script>
+
+    function initSidebar(role) {
+      let u = null;
+      try { u = (typeof Auth !== 'undefined' && Auth.requireRole) ? Auth.requireRole(role) : null; } catch(e){}
+      if (u) {
+        document.getElementById("sidebarName").textContent = u.name || role;
+        document.getElementById("sidebarAvatar").textContent = (u.name || role)[0].toUpperCase();
+      }
+      const b = document.getElementById("logoutBtn");
+      if (b) {
+        b.addEventListener("click", (e) => {
+          e.preventDefault();
+          if (typeof Auth !== "undefined" && Auth.signOut) { Auth.signOut(); }
+          else { sessionStorage.clear(); localStorage.clear(); location.href = "login.html"; }
+        });
+      }
+      return u;
+    }
+
+    const user = initSidebar("donor");
+    function row(f) {
+      const paused=f.status==="unavailable";
+      const s=f.suspended?{label:"Suspended by admin",cls:"badge-expired"}:f.expired?{label:"Expired (auto-closed)",cls:"badge-expired"}:paused?{label:"Paused",cls:"badge-muted"}:foodStatus(f);
+      return `<tr>
+        <td><div class="cell-main"><span class="thumb">${f.image?`<img src="${f.image}" alt=""/>`:f.icon}</span><div><strong>${esc(f.name)}</strong><small>${esc(f.type)} · ${esc(f.location)}</small></div></div></td>
+        <td><strong>${f.quantity}</strong> <span class="text-muted">of ${f.total}</span><div class="meter"><i data-progress-width="${portionPct(f)}"></i></div></td>
+        <td>${clock(f.deadline)}<small class="block-muted">${formatDateTime(f.deadline)}</small></td>
+        <td><span class="badge ${s.cls}">${s.label}</span></td>
+        <td><div class="row-actions">
+          <a class="btn btn-action btn-outline btn-compact" href="donor-add-food.html?id=${f.id}">✏️ Edit</a>
+          <button class="btn btn-action btn-outline btn-compact" data-act="toggle" data-id="${f.id}" data-status="${paused?"active":"unavailable"}" ${f.suspended||f.expired?"disabled":""}>${paused?"▶ Resume":"⏸ Pause"}</button>
+          <button class="btn btn-danger-sm" data-act="delete" data-id="${f.id}" data-name="${esc(f.name)}">🗑</button>
+        </div></td>
+      </tr>`;
+    }
+    async function load() {
+      try {
+        const foods = await api.getMyFoods();
+        document.getElementById("holder").innerHTML = foods.length
+          ? `<div class="table-wrap"><table><thead><tr><th>Food</th><th>Portions</th><th>Pickup Closes</th><th>Status</th><th>Actions</th></tr></thead><tbody>${foods.map(row).join("")}</tbody></table></div>`
+          : `<div class="empty"><div class="icon">📦</div><h3>No listings yet</h3><p>Post your first batch of leftovers. <a href="donor-add-food.html" class="link-primary">Add food →</a></p></div>`;
+        applyProgressWidths(document.getElementById("holder"));
+      } catch(e){ showToast(e.message,"error"); }
+    }
+    document.getElementById("holder").addEventListener("click", async e => {
+      const b=e.target.closest("[data-act]"); if(!b) return;
+      try {
+        if(b.dataset.act==="delete"){
+          if(!(await confirmBox({title:"Delete "+b.dataset.name+"?",message:"This removes the listing for good.",confirmText:"Delete",danger:true}))) return;
+          await api.deleteFood(b.dataset.id); showToast("Listing deleted.","success");
+        } else { await api.setFoodStatus(b.dataset.id,b.dataset.status); showToast(b.dataset.status==="active"?"Listing is back on the board.":"Listing paused.","success"); }
+      } catch(ex){ showToast(ex.message,"error"); }
+      load();
+    });
+    if(user) live(load);
+  </script>
+</body>
+</html>
