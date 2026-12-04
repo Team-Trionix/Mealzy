@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Request Surplus Food — Mealzy</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <style>
+    /* ── Minimal Request Page Header (no full navbar) ── */
+    .request-topbar {
+      position: sticky;
+      top: 0;
+      z-index: 999;
+      background: rgba(255, 255, 255, 0.98);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid #e2e8f0;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+    }
+    .request-topbar-in {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 24px;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .request-topbar-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: #0f172a;
+      letter-spacing: -0.03em;
+      text-decoration: none;
+    }
+    .request-topbar-brand .brand-logo-mark {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      box-shadow: 0 4px 12px rgba(245,158,11,0.35);
+    }
+    .request-topbar-brand .brand-logo-mark svg {
+      width: 19px;
+      height: 19px;
+    }
+    .request-topbar-title {
+      flex: 1;
+      text-align: center;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: #475569;
+    }
+    .request-topbar-title strong {
+      color: #0f172a;
+      font-weight: 700;
+    }
+    .request-close-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: #f1f5f9;
+      border: none;
+      cursor: pointer;
+      color: #64748b;
+      flex-shrink: 0;
+      transition: background 0.15s, color 0.15s;
+      text-decoration: none;
+    }
+    .request-close-btn:hover {
+      background: #fee2e2;
+      color: #ef4444;
+    }
+    .request-close-btn svg {
+      width: 20px;
+      height: 20px;
+    }
+    /* hide the full topbar on this page */
+    body.page-recipient-request #navbar { display: none !important; }
+  </style>
+</head>
+<body class="page-recipient-request">
+
+  <!-- Minimal sticky header: brand + title + close -->
+  <header class="request-topbar">
+    <div class="request-topbar-in">
+      <a href="recipient-dashboard.html" class="request-topbar-brand" id="reqBrand">
+        <!-- brand logo injected by JS -->
+      </a>
+      <span class="request-topbar-title">
+        <strong>Request Surplus Food</strong> — Reserve portions for your organisation
+      </span>
+      <a href="foods.html" class="request-close-btn" title="Back to Food Board" aria-label="Close">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+      </a>
+    </div>
+  </header>
+
+  <div id="navbar"></div>
+
+  <main class="page mid">
+    <div class="page-head">
+      <div>
+        <h1>Request Surplus Food</h1>
+        <p class="lede">Reserve portions for your organization. The donor will review and confirm your pickup window.</p>
+      </div>
+    </div>
+
+    <div id="holder"></div>
+  </main>
+
+  <script src="js/auth.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/foods.js"></script>
+  <script>
+    const user = Auth.requireRole("recipient");
+    let foodId = new URLSearchParams(location.search).get("id");
+    let targetFood = null;
+
+    async function load() {
+      try {
+        const foods = await api.getFoods();
+        const availableFoods = foods.filter(f => foodStatus(f).key !== "unavailable");
+
+        if (!availableFoods.length) {
+          document.getElementById("holder").innerHTML = emptyState(
+            "bag",
+            "No Food Available Currently",
+            "Check back soon as local restaurants and bakeries post their daily surplus.",
+            `<a class="btn btn-primary" href="foods.html">Explore Food Board</a>`
+          );
+          return;
+        }
+
+        if (foodId && !availableFoods.some(f => f.id === foodId)) {
+          showToast("That listing is no longer available. Showing another one.", "error");
+        }
+        if (!foodId || !availableFoods.some(f => f.id === foodId)) {
+          foodId = availableFoods[0].id;
+        }
+
+        targetFood = foods.find(f => f.id === foodId);
+        renderForm(availableFoods);
+      } catch (e) {
+        showToast(e.message, "error");
+      }
+    }
+
+    function renderForm(availableFoods) {
+      const f = targetFood;
+      const s = foodStatus(f);
+
+      document.getElementById("holder").innerHTML = `
+        <div class="grid-2">
+          
+          <!-- Food Card Summary -->
+          <div class="panel">
+            <h2>Selected Food</h2>
+            <div class="field inline-87c136dfd0">
+              <label for="foodSelector">Change Food Item:</label>
+              <select id="foodSelector" onchange="onSelectChange(this.value)">
+                ${availableFoods.map(item => `
+                  <option value="${item.id}" ${item.id === f.id ? "selected" : ""}>
+                    ${esc(item.name)} — ${item.quantity} portions left (${esc(item.donor)})
+                  </option>
+                `).join("")}
+              </select>
+            </div>
+
+            <div class="detail-art tone-${TONES[f.type] || "blue"} inline-2738e67ea7">
+              ${f.image ? `<img src="${f.image}" alt="" />` : f.icon}
+            </div>
+
+            <h3 class="inline-0dc6961b58">${esc(f.name)} <span class="badge ${s.cls}">${s.label}</span></h3>
+            <p class="muted inline-96ad6099e2">${esc(f.type)} donated by <strong>${orgName(f.donor, f.donorVerified)}</strong></p>
+
+            <dl class="facts inline-d6f2af6e0a">
+              <div><dt>Available Now</dt><dd><strong>${f.quantity}</strong> of ${f.total} portions</dd></div>
+              <div><dt>Pickup Closes In</dt><dd>${clock(f.deadline)}</dd></div>
+              <div><dt>Pickup Address</dt><dd>${esc(f.location)}</dd></div>
+              <div><dt>Safe Until</dt><dd>${formatDateTime(f.expiry || f.deadline)}</dd></div>
+            </dl>
+
+            ${f.instructions ? `
+              <div class="notice info inline-1b0f4999d2">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span><strong>Donor instructions:</strong> ${esc(f.instructions)}</span>
+              </div>` : ""}
+          </div>
+
+          <!-- Request Form with Validation -->
+          <div class="panel">
+            <h2>Your Claim Request</h2>
+            <p class="muted inline-87c136dfd0">Request only what your organization can collect before the pickup deadline.</p>
+
+            <form id="reqForm" novalidate onsubmit="handleSubmit(event)">
+              <div class="field">
+                <label for="reqQty">Portions Needed <span class="inline-497726e8c9">*</span></label>
+                <div class="qty inline-83cc0c1e03">
+                  <button type="button" onclick="adjustQty(-1)">−</button>
+                  <input type="number" id="reqQty" min="1" max="${f.quantity}" value="1" oninput="validateQty()" />
+                  <button type="button" onclick="adjustQty(1)">+</button>
+                </div>
+                <div class="hint" id="qtyHint">You can request up to <strong>${f.quantity}</strong> portions.</div>
+                <div class="error-text" id="qtyError"></div>
+              </div>
+
+              <div class="field">
+                <label for="reqNote">Collection Note for Donor <span class="muted">(optional)</span></label>
+                <textarea id="reqNote" rows="3" placeholder="e.g. Volunteer van arriving at 6:30 PM with thermal containers"></textarea>
+                <div class="hint">Include pickup time estimate or contact info.</div>
+              </div>
+
+              <div class="notice good inline-905d8b3da3">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                <span><strong>Concurrency Guarantee:</strong> Our atomic transaction locking guarantees these portions won't be promised to another charity while you submit.</span>
+              </div>
+
+              <button class="btn btn-primary btn-block" type="submit" id="submitBtn">
+                Confirm & Send Request &rarr;
+              </button>
+            </form>
+          </div>
+
+        </div>`;
+    }
+
+    function onSelectChange(id) {
+      location.href = `recipient-request.html?id=${id}`;
+    }
+
+    function adjustQty(delta) {
+      const input = document.getElementById("reqQty");
+      if (!input || !targetFood) return;
+      let val = (Number(input.value) || 1) + delta;
+      val = Math.max(1, Math.min(targetFood.quantity, val));
+      input.value = val;
+      validateQty();
+    }
+
+    function validateQty() {
+      const input = document.getElementById("reqQty");
+      const err = document.getElementById("qtyError");
+      const val = Number(input.value);
+
+      if (!val || val < 1) {
+        err.textContent = "Please enter at least 1 portion.";
+        return false;
+      }
+      if (val > targetFood.quantity) {
+        err.textContent = `Cannot request ${val} portions. Only ${targetFood.quantity} portions are available!`;
+        return false;
+      }
+      err.textContent = "";
+      return true;
+    }
+
+    async function handleSubmit(e) {
+      e.preventDefault();
+      if (!validateQty()) return;
+
+      const qty = Number(document.getElementById("reqQty").value);
+      const note = document.getElementById("reqNote").value.trim();
+      const btn = document.getElementById("submitBtn");
+
+      btn.disabled = true;
+      btn.textContent = "Reserving portions...";
+
+      try {
+        await api.requestFood(targetFood.id, qty, note);
+        showToast("Request submitted successfully.", "success");
+        setTimeout(() => location.href = "recipient-requests.html", 800);
+      } catch (err) {
+        showToast(err.message, "error");
+        btn.disabled = false;
+        btn.textContent = "Confirm & Send Request →";
+      }
+    }
+
+    if (user) load();
+
+    // Inject brand logo mark into the minimal header
+    document.addEventListener("DOMContentLoaded", () => {
+      const brand = document.getElementById("reqBrand");
+      if (brand && typeof logoMark === "function") {
+        brand.insertAdjacentHTML("afterbegin", logoMark(36) + "<span>Mealzy</span>");
+      }
+    });
+  </script>
+</body>
+</html>
+

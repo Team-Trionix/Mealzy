@@ -1,0 +1,307 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Recipient Dashboard — Mealzy</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  
+
+  
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="page-recipient-dashboard app-dash app-dash-user">
+
+  <!-- ── SIDEBAR ── -->
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-logo-mark"><svg width="18" height="18" viewBox="0 0 24 24" fill="#ffffff"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></div>
+      Mealzy
+    </div>
+
+    <nav class="sidebar-nav">
+      <a href="recipient-dashboard.html" class="active">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+        Dashboard
+      </a>
+      <a href="foods.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path><line x1="3" y1="6" x2="21" y2="6"></line><path d="M16 10a4 4 0 0 1-8 0"></path></svg>
+        Browse Food Board
+      </a>
+      <a href="recipient-requests.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
+        My Requests
+      </a>
+      <a href="recipient-pickups.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="3" width="15" height="13"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg>
+        Pickup Schedule
+      </a>
+      <a href="recipient-profile.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+        Organization Profile
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="user-profile">
+        <div class="user-avatar" id="sidebarAvatar">R</div>
+        <div class="user-info">
+          <strong id="sidebarName">Recipient</strong>
+          <small>Food Recipient</small>
+        </div>
+      </div>
+      <a href="login.html" class="btn btn-logout" id="logoutBtn" onclick="if(window.Auth&&Auth.signOut){Auth.signOut();return false;}">Sign Out</a>
+    </div>
+  </aside>
+
+  <!-- ── MAIN CONTENT ── -->
+  <main class="main-content">
+
+    <!-- Top Bar -->
+    <div class="top-bar">
+      <div class="search-box">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+        <input type="text" placeholder="Search food listings, requests..." id="searchInput" />
+      </div>
+      <div class="top-actions">
+        <a href="foods.html" class="icon-btn">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+        </a>
+      </div>
+    </div>
+
+    <!-- Hero Banner -->
+    <div class="hero-banner">
+      <div>
+        <h1 id="heroTitle">Welcome back, Recipient! 🤝</h1>
+        <p>Browse available food, track your pickup schedule, and manage your food claims — all in one place.</p>
+      </div>
+      <a href="foods.html" class="hero-btn">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+        Browse Food Board
+      </a>
+    </div>
+
+    <!-- 4 Stats Cards -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="icon-top teal">📥</div>
+        <div class="label">Total Requests</div>
+        <h3 id="sTotalRequests">--</h3>
+        <div class="trend neutral">↔ All time</div>
+      </div>
+      <div class="stat-card">
+        <div class="icon-top amber">⏳</div>
+        <div class="label">Pending Requests</div>
+        <h3 id="sPendingRequests">--</h3>
+        <div class="trend down">↓ Awaiting approval</div>
+      </div>
+      <div class="stat-card">
+        <div class="icon-top blue">🚚</div>
+        <div class="label">Approved Pickups</div>
+        <h3 id="sApprovedRequests">--</h3>
+        <div class="trend up">↑ Ready to collect</div>
+      </div>
+      <div class="stat-card">
+        <div class="icon-top green">✅</div>
+        <div class="label">Completed Collections</div>
+        <h3 id="sCompletedPickups">--</h3>
+        <div class="trend up">↑ Meals received</div>
+      </div>
+    </div>
+
+    <!-- Upcoming Pickups -->
+    <div class="content-grid">
+
+      <!-- Left: Upcoming Pickups -->
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <h2>🚚 Upcoming Scheduled Pickups</h2>
+            <p>Approved by donors — collect before the deadline closes</p>
+          </div>
+          <a href="recipient-pickups.html" class="panel-link">View All →</a>
+        </div>
+        <div class="pickup-list" id="pickupList">
+          <div class="empty-state"><div class="empty-icon">⏳</div><p>Loading pickups...</p></div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Closing Soon Food Board -->
+    <div class="panel">
+      <div class="panel-header">
+        <div>
+          <h2>⏰ Closing Soon — Grab Before It's Gone!</h2>
+          <p>Available food listings expiring soonest on the board</p>
+        </div>
+        <a href="foods.html" class="panel-link">Explore All →</a>
+      </div>
+      <div class="food-board-grid" id="foodBoard">
+        <div class="empty-state inline-068a8ddc17"><div class="empty-icon">🍱</div><p>Loading food board...</p></div>
+      </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="panel inline-49fcd855ce">
+      <div class="panel-header">
+        <div>
+          <h2>⚡ Quick Actions</h2>
+          <p>Common recipient operations</p>
+        </div>
+      </div>
+      <div class="quick-actions-grid">
+        <a href="foods.html" class="qa-btn">
+          <span>🍱</span>
+          <strong>Browse Food Board</strong>
+        </a>
+        <a href="recipient-requests.html" class="qa-btn">
+          <span>📋</span>
+          <strong>Track My Requests</strong>
+        </a>
+        <a href="recipient-pickups.html" class="qa-btn">
+          <span>🚚</span>
+          <strong>Pickup Schedule</strong>
+        </a>
+      </div>
+    </div>
+  </main>
+  <script src="js/auth.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/foods.js"></script>
+
+  <script>
+    // ── Auth Check ──
+    const user = (typeof Auth !== 'undefined' && Auth.requireRole) ? Auth.requireRole("recipient") : null;
+
+    // ── Sidebar user info ──
+    function initSidebar() {
+      const u = user || (typeof Auth !== 'undefined' ? Auth.getUser() : null);
+      if (u) {
+        document.getElementById("sidebarName").textContent = u.name || "Recipient";
+        document.getElementById("sidebarAvatar").textContent = (u.name || "R")[0].toUpperCase();
+        document.getElementById("heroTitle").textContent = `Welcome back, ${u.name}! 🤝`;
+      }
+    }
+
+    // ── Logout ──
+    const b = document.getElementById("logoutBtn");
+      if (b) {
+        b.addEventListener("click", (e) => {
+          e.preventDefault();
+          if (typeof Auth !== "undefined" && Auth.signOut) { Auth.signOut(); }
+          else { sessionStorage.clear(); localStorage.clear(); location.href = "login.html"; }
+        });
+      }
+
+    // ── Format countdown ──
+    function formatCountdown(deadline) {
+      if (!deadline) return '<span class="countdown">No deadline</span>';
+      const diff = new Date(deadline) - new Date();
+      if (diff < 0) return '<span class="countdown">Expired</span>';
+      const h = Math.floor(diff / 3600000);
+      const m = Math.floor((diff % 3600000) / 60000);
+      if (h > 48) return `<span class="countdown inline-f3335be14a">${Math.floor(h/24)}d left</span>`;
+      return `<span class="countdown">${h}h ${m}m left</span>`;
+    }
+
+    // ── Format Date ──
+    function formatDate(dateStr) {
+      if (!dateStr) return "";
+      const d = new Date(dateStr);
+      return d.toLocaleDateString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+    }
+
+    // ── Status Badge ──
+    function getBadge(status) {
+      const s = (status || "").toLowerCase();
+      return `<span class="badge ${s}">${s.charAt(0).toUpperCase() + s.slice(1)}</span>`;
+    }
+
+    // ── Load Dashboard ──
+    async function loadDashboard() {
+      try {
+        const [reqs, foods] = await Promise.all([
+          api.getMyRequests(),
+          api.getFoods()
+        ]);
+
+        // Stats
+        const pending = reqs.filter(r => r.status === "pending").length;
+        const approved = reqs.filter(r => ["approved", "ready"].includes(r.status)).length;
+        const completed = reqs.filter(r => r.status === "collected").length;
+
+        document.getElementById("sTotalRequests").textContent = reqs.length;
+        document.getElementById("sPendingRequests").textContent = pending;
+        document.getElementById("sApprovedRequests").textContent = approved;
+        document.getElementById("sCompletedPickups").textContent = completed;
+
+        // Upcoming Pickups
+        const pickups = reqs
+          .filter(r => ["approved", "ready"].includes(r.status))
+          .sort((a, b) => new Date(a.deadline) - new Date(b.deadline));
+
+        const pickupList = document.getElementById("pickupList");
+        if (pickups.length > 0) {
+          pickupList.innerHTML = pickups.slice(0, 4).map(r => `
+            <div class="pickup-item">
+              <div class="pickup-thumb">${r.image ? `<img src="${esc(r.image)}" class="inline-f7e4a5257d" alt="" />` : esc(r.icon || "🍱")}</div>
+              <div class="pickup-info">
+                <strong>${esc(r.foodName || "Food")} · ${r.quantity || 1} portions</strong>
+                <small>${esc(r.donor || "Donor")} · ${esc(r.location || "")}</small>
+              </div>
+              <div class="pickup-meta">
+                ${formatCountdown(r.deadline)}
+                <div class="inline-96ad6099e2">${getBadge(r.status)}</div>
+              </div>
+            </div>
+          `).join("");
+        } else {
+          pickupList.innerHTML = `<div class="empty-state"><div class="empty-icon">🚚</div><p>No upcoming pickups. <a href="foods.html" class="inline-52c7545cec">Browse food board →</a></p></div>`;
+        }
+
+        // Food Board - Closing Soon
+        const openFoods = foods
+          .filter(f => new Date(f.deadline) > new Date())
+          .sort((a, b) => new Date(a.deadline) - new Date(b.deadline))
+          .slice(0, 3);
+
+        const foodBoard = document.getElementById("foodBoard");
+        if (openFoods.length > 0) {
+          foodBoard.innerHTML = openFoods.map(f => `
+            <div class="food-mini-card">
+              <div class="food-mini-img">${f.image ? `<img src="${esc(f.image)}" class="inline-618aa5981b" alt="" />` : esc(f.icon || "🍱")}</div>
+              <div class="food-mini-body">
+                <strong>${esc(f.name || "Food Item")}</strong>
+                <small>${f.quantity || 0} portions · ${esc(f.location || "")}</small>
+                ${formatCountdown(f.deadline)}
+                <a href="recipient-request.html?id=${encodeURIComponent(f.id)}" class="btn btn-claim inline-8a77e5a311">Claim Now →</a>
+              </div>
+            </div>
+          `).join("");
+        } else {
+          foodBoard.innerHTML = `<div class="empty-state inline-068a8ddc17"><div class="empty-icon">🍱</div><p>No food available right now. Check back soon!</p></div>`;
+        }
+
+      } catch (err) {
+        console.error("Dashboard load error:", err);
+        document.getElementById("sTotalRequests").textContent = "0";
+        document.getElementById("sPendingRequests").textContent = "0";
+        document.getElementById("sApprovedRequests").textContent = "0";
+        document.getElementById("sCompletedPickups").textContent = "0";
+        document.getElementById("pickupList").innerHTML = `<div class="empty-state"><div class="empty-icon">❌</div><p>Could not load data. Check server connection.</p></div>`;
+        document.getElementById("foodBoard").innerHTML = `<div class="empty-state inline-068a8ddc17"><div class="empty-icon">❌</div><p>Could not load food board.</p></div>`;
+      }
+    }
+
+    // ── Init ──
+    document.addEventListener("DOMContentLoaded", () => {
+      initSidebar();
+      loadDashboard();
+    });
+  </script>
+</body>
+</html>
