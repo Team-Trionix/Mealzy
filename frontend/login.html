@@ -1,0 +1,220 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign In — Mealzy</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="page-login auth">
+
+<div class="video-bg">
+  <video autoplay muted loop playsinline poster="https://images.unsplash.com/photo-1593113598332-cd288d649433?w=1600&auto=format&fit=crop&q=80">
+    <source src="img/vid-1.mp4" />
+  </video>
+</div>
+<div class="video-overlay"></div>
+
+<!-- ══════════════════════════════════════════════════════════════════
+     TOP BAR (Glass Navbar) 
+     ══════════════════════════════════════════════════════════════════ -->
+<header class="top-bar">
+  <a href="index.html" class="brand-logo">
+    <div class="brand-logo-mark">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+      </svg>
+    </div>
+    Mealzy
+  </a>
+  <nav class="top-bar-nav">
+    <a href="index.html">Home</a>
+    <a href="contact.html">Contact</a>
+    <a href="register.html" class="cta-link">Join Free</a>
+  </nav>
+</header>
+
+<!-- ══════════════════════════════════════════════════════════════════
+     MAIN CONTENT
+     ══════════════════════════════════════════════════════════════════ -->
+<main class="auth-shell">
+
+  <!-- LEFT: Cinematic hero -->
+  <section class="hero-text">
+    <div class="hero-badge">
+      <span class="pulse-dot"></span>
+      Share surplus food, feed communities
+    </div>
+    <h1>
+      Turn surplus<br />
+      into <span>smiles.</span>
+    </h1>
+    <p>
+      Join thousands of restaurants, charities, and volunteers using Mealzy to
+      rescue food and feed communities — in minutes, not days.
+    </p>
+  </section>
+
+  <!-- RIGHT: Frosted glass auth card -->
+  <section class="auth-card">
+
+    <div class="auth-header">
+      <h2 id="authTitle">Welcome back</h2>
+      <p id="authSubtitle">Sign in to continue sharing food.</p>
+    </div>
+
+    <!-- Mode tabs -->
+    <div class="auth-tabs">
+      <button type="button" class="auth-tab active" id="tabLogin" onclick="setMode('login')">
+        Sign In
+      </button>
+      <button type="button" class="auth-tab" id="tabRegister" onclick="location.href='register.html'">
+        Create Account
+      </button>
+    </div>
+
+    <!-- Role pills -->
+    <label class="role-label">I am a...</label>
+    <div class="role-pills">
+      <button type="button" class="role-pill active" id="roleDonor" onclick="setRole('donor')">
+        <span class="role-emoji">🏢</span>
+        Donor
+      </button>
+      <button type="button" class="role-pill" id="roleRecipient" onclick="setRole('recipient')">
+        <span class="role-emoji">🤝</span>
+        Recipient
+      </button>
+      <button type="button" class="role-pill" id="roleAdmin" onclick="setRole('admin')" hidden>
+        <span class="role-emoji">🛡️</span>
+        Admin
+      </button>
+    </div>
+
+    <!-- Login form -->
+    <form id="loginFormMain" onsubmit="submitLogin(event)">
+      <div class="field">
+        <label for="loginPhone">Email or Mobile number *</label>
+        <input
+          type="text"
+          id="loginPhone"
+          placeholder="e.g. youremail@gmail.com or 017..."
+          autocomplete="username"
+          required
+        />
+      </div>
+      <div class="field">
+        <label for="loginPassword">Password *</label>
+        <input
+          type="password"
+          id="loginPassword"
+          placeholder="Enter your password"
+          autocomplete="current-password"
+          required
+        />
+      </div>
+      <button type="submit" class="btn btn-submit" id="loginSubmitBtn">
+        Sign In &rarr;
+      </button>
+    </form>
+
+    <div class="auth-footer">
+      New to Mealzy?
+      <a href="register.html">Create a free account</a>
+    </div>
+
+  </section>
+
+  </main>
+
+<!-- Toast -->
+<div class="toast" id="toastEl"></div>
+
+<script src="js/auth.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/api.js"></script>
+<script>
+  let currentRole = "donor";
+
+  function showToast(msg, type = "") {
+    const el = document.getElementById("toastEl");
+    if (!el) return;
+    el.textContent = msg;
+    el.className = "toast show " + type;
+    clearTimeout(el._t);
+    el._t = setTimeout(() => el.classList.remove("show"), 3200);
+  }
+
+  function setMode(mode) {
+    if (mode === "register") { location.href = "register.html"; return; }
+  }
+
+  function setRole(role) {
+    currentRole = ["recipient", "admin"].includes(role) ? role : "donor";
+    const adminBtn = document.getElementById("roleAdmin");
+    if (adminBtn && currentRole === "admin") adminBtn.hidden = false;
+    const pills = document.querySelector(".role-pills");
+    if (pills) pills.classList.toggle("admin-only", currentRole === "admin");
+    ["donor", "recipient"].forEach((r) => {
+      const btn = document.getElementById("role" + r.charAt(0).toUpperCase() + r.slice(1));
+      if (btn) btn.hidden = currentRole === "admin";
+    });
+    ["donor", "recipient", "admin"].forEach((r) => {
+      const btn = document.getElementById("role" + r.charAt(0).toUpperCase() + r.slice(1));
+      if (btn) btn.classList.toggle("active", currentRole === r);
+    });
+  }
+
+  function enterUserSession(u) {
+    const authService = window.Auth || (typeof Auth !== "undefined" ? Auth : null);
+    if (authService && authService.signIn) authService.signIn(u);
+    showToast(`Signed in as ${u.name || u.orgName || 'user'}!`, "success");
+    setTimeout(() => {
+      const next = new URLSearchParams(location.search).get("next");
+      // Allow any same-origin .html page with optional query string
+      const safe = next && /^[\w\-]+\.html(\?[\w=&%\-+.]*)?$/.test(next) ? next : null;
+      // If the 'next' destination requires recipient role but user is not recipient, go to their home
+      let dest = safe || null;
+      if (dest && dest.startsWith("recipient-request") && u.role !== "recipient") {
+        dest = null; // fall through to role-based home
+      }
+      const fallback = (authService && authService.homeFor) ? authService.homeFor(u.role) : "index.html";
+      location.href = dest || fallback;
+    }, 500);
+  }
+
+  async function submitLogin(e) {
+    e.preventDefault();
+    const phone = document.getElementById("loginPhone").value.trim();
+    const pass = document.getElementById("loginPassword").value.trim();
+    const btn = document.getElementById("loginSubmitBtn");
+
+    if (!phone || !pass) return showToast("Please fill in all fields", "error");
+
+    btn.disabled = true;
+    btn.textContent = "Signing in...";
+
+    try {
+      const apiService = window.api || (typeof api !== "undefined" ? api : null);
+      if (!apiService || !apiService.login) throw new Error("API not ready. Please refresh the page.");
+      const user = await apiService.login(phone, pass);
+      if (user.role !== "admin" && user.role !== currentRole) {
+        throw new Error("This is a " + user.role + " account. Please choose \"" + user.role.charAt(0).toUpperCase() + user.role.slice(1) + "\" above.");
+      }
+      enterUserSession(user);
+    } catch (err) {
+      showToast(err.message || "Invalid credentials. Please try again.", "error");
+      btn.disabled = false;
+      btn.innerHTML = 'Sign In &rarr;';
+    }
+  }
+
+  (function init() {
+    const roleParam = new URLSearchParams(location.search).get("role");
+    setRole(["recipient", "admin"].includes(roleParam) ? roleParam : "donor");
+  })();
+</script>
+</body>
+</html>

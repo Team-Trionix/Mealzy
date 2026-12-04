@@ -1,0 +1,284 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Create Account — Mealzy</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="page-register auth">
+
+<!-- VIDEO BACKGROUND -->
+<div class="video-bg">
+  <video autoplay muted loop playsinline poster="https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?w=1600&auto=format&fit=crop&q=80">
+  <source src="img/vid-1.mp4" />
+  </video>
+</div>
+<div class="video-overlay"></div>
+
+<!-- ══════════════════════════════════════════════════════════════════
+     TOP BAR (Glass Navbar)
+     ══════════════════════════════════════════════════════════════════ -->
+<header class="top-bar">
+  <a href="index.html" class="brand-logo">
+    <div class="brand-logo-mark">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+      </svg>
+    </div>
+    Mealzy
+  </a>
+  <nav class="top-bar-nav">
+    <a href="index.html">Home</a>
+    <a href="contact.html">Contact</a>
+    <a href="login.html" class="cta-link">Sign In</a>
+  </nav>
+</header>
+
+<!-- MAIN -->
+<main class="auth-shell">
+
+  <!-- LEFT hero -->
+  <section class="hero-text">
+    <div class="hero-badge">
+      <span class="pulse-dot"></span>
+      Free forever · No credit card
+    </div>
+    <h1>
+      Join the<br />
+      <span>movement.</span>
+    </h1>
+    <p>
+      Create your free account in under a minute. Start sharing surplus food,
+      rescuing meals, and feeding communities today.
+    </p>
+
+    <div class="hero-benefits">
+      <div class="benefit-item">
+        <div class="benefit-icon">⚡</div>
+        <div>
+          <strong>Post in seconds</strong>
+          <span>List surplus food with photo, quantity, and pickup window in one tap.</span>
+        </div>
+      </div>
+      <div class="benefit-item">
+        <div class="benefit-icon">🎯</div>
+        <div>
+          <strong>Matched instantly</strong>
+          <span>Nearby verified charities can discover listings as soon as you post.</span>
+        </div>
+      </div>
+      <div class="benefit-item">
+        <div class="benefit-icon">🛡️</div>
+        <div>
+          <strong>Zero waste, zero worry</strong>
+          <span>Our system locks portions so nobody ever double-books your food.</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- RIGHT auth card -->
+  <section class="auth-card">
+
+    <div class="auth-header">
+      <h2>Create your account</h2>
+      <p>It's free and takes less than a minute.</p>
+    </div>
+
+    <label class="role-label">I want to join as...</label>
+    <div class="role-pills">
+      <button type="button" class="role-pill active" id="roleDonor" onclick="setRole('donor')">
+        <span class="role-emoji">🏢</span>
+        Donor
+        <small>Restaurant, hotel</small>
+      </button>
+      <button type="button" class="role-pill" id="roleRecipient" onclick="setRole('recipient')">
+        <span class="role-emoji">🤝</span>
+        Recipient
+        <small>NGO, charity</small>
+      </button>
+    </div>
+
+    <form id="regFormMain" onsubmit="submitRegister(event)">
+      
+      <div class="field">
+        <label for="regOrgName">Organization / your name *</label>
+        <input type="text" id="regOrgName" placeholder="e.g. Green Valley Hotel" required />
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label for="regOrgType">Type *</label>
+          <select id="regOrgType" required></select>
+        </div>
+        <div class="field">
+          <label for="regPhone">Mobile *</label>
+          <input type="tel" id="regPhone" placeholder="01711000000" required />
+        </div>
+      </div>
+
+      <!-- EMAIL FIELD -->
+      <div class="field">
+        <label for="regEmail">Email Address *</label>
+        <input type="email" id="regEmail" placeholder="e.g. youremail@gmail.com" required />
+      </div>
+
+      <!-- PASSWORD FIELD WITH EYE ICON -->
+      <div class="field">
+        <label for="regPassword">Password *</label>
+        <div class="pass-wrapper">
+          <input type="password" id="regPassword" placeholder="Min 8, Max 20 characters" autocomplete="new-password" minlength="8" maxlength="20" required />
+          <span class="toggle-pass" onclick="togglePassword('regPassword', this)">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+          </span>
+        </div>
+        <div class="hint-text">Must be 8-20 characters long.</div>
+      </div>
+
+      <!-- CONFIRM PASSWORD FIELD -->
+      <div class="field">
+        <label for="regConfirmPassword">Confirm Password *</label>
+        <div class="pass-wrapper">
+          <input type="password" id="regConfirmPassword" placeholder="Re-type your password" autocomplete="new-password" minlength="8" maxlength="20" required />
+          <span class="toggle-pass" onclick="togglePassword('regConfirmPassword', this)">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+          </span>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="regAddress">Address / location *</label>
+        <input type="text" id="regAddress" placeholder="e.g. Gulshan-2, Dhaka" required />
+      </div>
+
+      <div class="terms-row">
+        <input type="checkbox" id="regTerms" required />
+        <label for="regTerms">
+          I agree to the Terms and Privacy Policy.
+        </label>
+      </div>
+
+      <button type="submit" class="btn btn-submit" id="regSubmitBtn">
+        Create Account &rarr;
+      </button>
+    </form>
+
+    <div class="auth-footer">
+      Already have an account?
+      <a href="login.html">Sign in instead</a>
+    </div>
+
+  </section>
+
+  </main>
+
+<div class="toast" id="toastEl"></div>
+
+<script src="js/auth.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/api.js"></script>
+<script>
+  let currentRole = "donor";
+
+  const TYPE_OPTIONS = {
+    donor: ["Restaurant", "Hotel", "Catering", "Cafeteria", "Bakery", "Food shop"],
+    recipient: ["Orphanage", "NGO", "Charity", "Volunteer group", "Student group"]
+  };
+
+  function showToast(msg, type = "") {
+    const el = document.getElementById("toastEl");
+    if (!el) return;
+    el.textContent = msg;
+    el.className = "toast show " + type;
+    clearTimeout(el._t);
+    el._t = setTimeout(() => el.classList.remove("show"), 3200);
+  }
+
+  function togglePassword(inputId, iconSpan) {
+    const input = document.getElementById(inputId);
+    if (input.type === "password") {
+      input.type = "text";
+      iconSpan.style.color = "var(--secondary)";
+    } else {
+      input.type = "password";
+      iconSpan.style.color = "#94a3b8";
+    }
+  }
+
+  function setRole(role) {
+    currentRole = role;
+    document.getElementById("roleDonor").classList.toggle("active", role === "donor");
+    document.getElementById("roleRecipient").classList.toggle("active", role === "recipient");
+    const typeSel = document.getElementById("regOrgType");
+    if (typeSel && TYPE_OPTIONS[role]) {
+      typeSel.innerHTML = TYPE_OPTIONS[role].map(t => `<option value="${t}">${t}</option>`).join("");
+    }
+  }
+
+  async function submitRegister(e) {
+    e.preventDefault();
+    const name = document.getElementById("regOrgName").value.trim();
+    const type = document.getElementById("regOrgType").value;
+    const phone = document.getElementById("regPhone").value.trim().replace(/[\s\-\(\)]/g, "").replace(/^(\+88|88)/, "");
+    const email = document.getElementById("regEmail").value.trim();
+    const password = document.getElementById("regPassword").value.trim();
+    const confirmPassword = document.getElementById("regConfirmPassword").value.trim();
+    const address = document.getElementById("regAddress").value.trim();
+    const terms = document.getElementById("regTerms").checked;
+    const btn = document.getElementById("regSubmitBtn");
+
+    if (name.length < 3) return showToast("Name must be at least 3 characters", "error");
+    if (!/^01[3-9]\d{8}$/.test(phone)) return showToast("Enter a valid 11-digit Bangladeshi number", "error");
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return showToast("Enter a valid email address", "error");
+    if (password.length < 8 || password.length > 20) return showToast("Password must be between 8 and 20 characters", "error");
+    if (password !== confirmPassword) return showToast("Passwords do not match!", "error");
+    if (address.length < 3) return showToast("Please enter a valid address", "error");
+    if (!terms) return showToast("Please accept the Terms of Service", "error");
+
+    btn.disabled = true;
+    btn.textContent = "Creating account...";
+
+    try {
+      const apiService = window.api || (typeof api !== "undefined" ? api : null);
+      if (!apiService || (!apiService.createAccount && !apiService.register)) {
+        throw new Error("API not ready. Please refresh the page.");
+      }
+      
+      const createMethod = apiService.createAccount ? apiService.createAccount.bind(apiService) : apiService.register.bind(apiService);
+      const user = await createMethod({
+        role: currentRole,
+        orgName: name,
+        orgType: type,
+        phone,
+        email,
+        password,
+        address,
+      });
+      
+      const authService = window.Auth || (typeof Auth !== "undefined" ? Auth : null);
+      if (authService && authService.signIn) authService.signIn(user);
+      showToast("Account created successfully!", "success");
+      setTimeout(() => {
+        const next = new URLSearchParams(location.search).get("next");
+        const safe = next && /^[\w\-]+\.html(\?[\w=&%\-]*)?$/.test(next) ? next : null;
+        const fallback = (authService && authService.homeFor) ? authService.homeFor(user.role) : "index.html";
+        location.href = safe || fallback;
+      }, 600);
+    } catch (err) {
+      showToast(err.message || "Could not register account.", "error");
+      btn.disabled = false;
+      btn.innerHTML = 'Create Account &rarr;';
+    }
+  }
+
+  (function init() {
+    const roleParam = new URLSearchParams(location.search).get("role");
+    setRole(roleParam === "recipient" ? "recipient" : "donor");
+  })();
+</script>
+</body>
+</html>
