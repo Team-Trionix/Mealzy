@@ -1,0 +1,183 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Analytics & Reports — Mealzy Admin</title>
+  
+  
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="page-admin-reports">
+
+  <aside class="sidebar">
+    <div class="sidebar-brand"><div class="brand-logo-mark"><svg width="18" height="18" viewBox="0 0 24 24" fill="#ffffff"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></div>Mealzy</div>
+    <nav class="sidebar-nav">
+      <a href="admin-dashboard.html">📊 Dashboard</a>
+      <a href="admin-verify.html">🛡️ Verify Users</a>
+      <a href="admin-listings.html">📋 Monitor Listings</a>
+      <a href="admin-requests.html">🔍 Audit Requests</a>
+      <a href="admin-reports.html" class="active">📈 Reports & Analytics</a>
+    </nav>
+    <div class="sidebar-footer"><a href="login.html" class="btn btn-logout">Sign Out</a></div>
+  </aside>
+
+  <main class="main-content">
+    <div class="page-header">
+      <div class="page-title">
+        <h1>Reports & Analytics</h1>
+        <p>Track completed food collections, category trends, and export data.</p>
+      </div>
+      <button class="btn btn-primary" id="csvBtn">⬇️ Export CSV Report</button>
+    </div>
+
+    <div class="filters">
+      <input type="date" id="from" />
+      <span>to</span>
+      <input type="date" id="to" />
+      <button onclick="setRange(7)">Last 7 Days</button>
+      <button onclick="setRange(30)">Last 30 Days</button>
+      <button onclick="setRange(0)">All Time</button>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card"><h3 id="rCount">0</h3><span>Donations Completed</span></div>
+      <div class="stat-card"><h3 id="rMeals">0</h3><span>Total Meals Saved</span></div>
+      <div class="stat-card"><h3 id="rDonors">0</h3><span>Active Donors</span></div>
+      <div class="stat-card"><h3 id="rRecips">0</h3><span>Recipients Served</span></div>
+    </div>
+
+    <div class="content-grid">
+      <div class="panel">
+        <h2>Top Food Donors</h2>
+        <div id="topDonors"></div>
+      </div>
+      <div class="panel">
+        <h2>Top Recipient Groups</h2>
+        <div id="topRecips"></div>
+      </div>
+      <div class="panel">
+        <h2>Food Categories Rescued</h2>
+        <div id="catBreakdown"></div>
+      </div>
+    </div>
+
+    <div class="panel inline-67713d1975">
+      <div class="inline-a1efd6c66b">
+        <h2 class="inline-1da9facb4d">Completed Donation Log</h2>
+      </div>
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Collected At</th>
+            <th>Food Item</th>
+            <th>Donor</th>
+            <th>Recipient</th>
+            <th>Portions</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+    </div>
+  </main>
+  <script src="js/auth.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/api.js"></script>
+  <script>
+    let rows = [];
+    const $ = (id) => document.getElementById(id);
+
+    function topList(list, key) {
+      const sums = {};
+      list.forEach((r) => (sums[r[key]] = (sums[r[key]] || 0) + r.quantity));
+      const items = Object.entries(sums).sort((a, b) => b[1] - a[1]).slice(0, 5);
+      return items.length
+        ? items.map(([name, n]) => `
+          <div class="list-item">
+            <strong>${esc(name)}</strong>
+            <span><strong>${n}</strong> meals</span>
+          </div>`).join("")
+        : `<p class="inline-b5e3a2cd61">No data in this range.</p>`;
+    }
+
+    function renderCategoryStats(list) {
+      const cats = { "Cooked meal": 0, "Bakery": 0, "Fruit": 0, "Snacks": 0, "Other": 0 };
+      list.forEach(r => {
+        const key = Object.prototype.hasOwnProperty.call(cats, r.foodType) ? r.foodType : "Other";
+        cats[key] += r.quantity;
+      });
+
+      const total = Object.values(cats).reduce((a, b) => a + b, 0) || 1;
+      return Object.entries(cats).map(([cat, qty]) => {
+        const pct = Math.round((qty / total) * 100);
+        return `
+          <div class="progress-item">
+            <div class="progress-head">
+              <span>${esc(cat)}</span>
+              <span>${qty} (${pct}%)</span>
+            </div>
+            <div class="progress-bg">
+              <div class="progress-fill" data-progress-width="${pct}"></div>
+            </div>
+          </div>`;
+      }).join("");
+    }
+
+    async function load() {
+      try {
+        rows = await api.getReport($("from").value, $("to").value);
+        updateUI();
+      } catch (e) {
+        rows = [];
+        updateUI();
+        alert(e.message);
+      }
+    }
+
+    function updateUI() {
+      $("rCount").textContent = rows.length;
+      $("rMeals").textContent = rows.reduce((a, r) => a + r.quantity, 0);
+      $("rDonors").textContent = new Set(rows.map((r) => r.donor)).size;
+      $("rRecips").textContent = new Set(rows.map((r) => r.recipient)).size;
+      
+      $("topDonors").innerHTML = topList(rows, "donor");
+      $("topRecips").innerHTML = topList(rows, "recipient");
+      $("catBreakdown").innerHTML = renderCategoryStats(rows);
+      applyProgressWidths($("catBreakdown"));
+
+      $("tableBody").innerHTML = rows.map((r) => `
+        <tr>
+          <td>${new Date(r.collectedAt).toLocaleString()}</td>
+          <td>${esc(r.foodName)}</td>
+          <td>${esc(r.donor)}</td>
+          <td>${esc(r.recipient)}</td>
+          <td><strong>${r.quantity}</strong></td>
+        </tr>`).join("") || `<tr><td colspan="5" class="inline-6772952441">No donations in this range.</td></tr>`;
+    }
+
+    function setRange(days) {
+      const iso = (d) => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+      $("to").value = days ? iso(new Date()) : "";
+      $("from").value = days ? iso(new Date(Date.now() - days * 86400000)) : "";
+      load();
+    }
+
+    $("csvBtn").addEventListener("click", () => {
+      if (!rows.length) return alert("There is nothing to download for this range.");
+      const cell = (v) => '"' + String(v ?? "").replace(/"/g, '""') + '"';
+      const csv = ["Collected Date,Food Item,Donor,Recipient,Portions Rescued"]
+        .concat(rows.map((r) => [
+          new Date(r.collectedAt).toISOString().slice(0, 10), r.foodName, r.donor, r.recipient, r.quantity
+        ].map(cell).join(",")))
+        .join("\n");
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+      a.download = `mealzy-report-${new Date().toISOString().slice(0,10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+    });
+
+    load();
+  </script>
+</body>
+</html>

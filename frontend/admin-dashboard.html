@@ -1,0 +1,320 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Dashboard — Mealzy</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  
+  
+  
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="page-admin-dashboard app-dash">
+
+  <!-- ══════════════════════════════════════════════════════════════════
+       SIDEBAR NAVIGATION
+       ══════════════════════════════════════════════════════════════════ -->
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-logo-mark"><svg width="18" height="18" viewBox="0 0 24 24" fill="#ffffff"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></div>
+      Mealzy
+    </div>
+
+    <nav class="sidebar-nav">
+      <a href="admin-dashboard.html" class="active">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+        Dashboard
+      </a>
+      <a href="admin-verify.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+        Verify Users
+      </a>
+      <a href="admin-listings.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><line x1="22" y1="6" x2="2" y2="6"></line><line x1="22" y1="10" x2="2" y2="10"></line></svg>
+        Monitor Listings
+      </a>
+      <a href="admin-requests.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+        Audit Requests
+      </a>
+      <a href="admin-reports.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+        Reports & Analytics
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="admin-profile">
+        <div class="admin-avatar">A</div>
+        <div class="admin-info">
+          <strong>Admin User</strong>
+          <small>Super Admin</small>
+        </div>
+      </div>
+      <a href="login.html" class="btn btn-logout">Sign Out</a>
+    </div>
+  </aside>
+
+  <!-- ══════════════════════════════════════════════════════════════════
+       MAIN DASHBOARD CONTENT
+       ══════════════════════════════════════════════════════════════════ -->
+  <main class="main-content">
+    
+    <!-- Top Bar -->
+    <div class="top-bar">
+      <div class="search-box">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+        <input type="text" placeholder="Search users, food, requests..." />
+      </div>
+      <div class="top-actions">
+        <button class="icon-btn">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+          <span class="dot"></span>
+        </button>
+        <button class="icon-btn">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Hero Banner -->
+    <div class="hero-banner">
+      <div>
+        <h1>Welcome back, Admin!</h1>
+        <p>Here is what's happening across the Mealzy platform today. You have <strong id="heroPending">0</strong> pending verifications to review.</p>
+      </div>
+      <button class="btn btn-report" onclick="location.href='admin-reports.html'">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+        Export Report
+      </button>
+    </div>
+
+    <!-- 4 Stats Cards -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="icon-top teal">👥</div>
+        <h3 id="sUsers">--</h3>
+        <div class="label">Total Users</div>
+        <div class="trend neutral">↔ Registered organizations</div>
+      </div>
+      <div class="stat-card">
+        <div class="icon-top amber">📦</div>
+        <h3 id="sDonations">--</h3>
+        <div class="label">Total Donations</div>
+        <div class="trend neutral">↔ All food listings</div>
+      </div>
+      <div class="stat-card">
+        <div class="icon-top green">✅</div>
+        <h3 id="sCompleted">--</h3>
+        <div class="label">Meals Rescued</div>
+        <div class="trend up">↑ Portions collected</div>
+      </div>
+      <div class="stat-card">
+        <div class="icon-top red">⚠️</div>
+        <h3 id="sPendingVerify">--</h3>
+        <div class="label">Pending Verify</div>
+        <div class="trend down">↓ Needs attention</div>
+      </div>
+    </div>
+
+    <!-- Split Layout (Table & Alerts) -->
+    <div class="content-grid">
+      
+      <!-- Left: Recent Requests Table -->
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <h2>Recent Donation Requests</h2>
+            <p>Live tracking of food claimed by charities</p>
+          </div>
+          <a href="admin-requests.html" class="inline-b956092668">View All</a>
+        </div>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Recipient</th>
+              <th>Food Item</th>
+              <th>Qty</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="recentTableBody">
+            <!-- JS will populate this -->
+            <tr><td colspan="4" class="inline-39131469c8">Loading...</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Right: System Alerts (Like Active Redistributions) -->
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <h2>System Alerts</h2>
+            <p>Actions requiring your review</p>
+          </div>
+        </div>
+        
+        <div class="alert-list" id="alertContainer">
+          <!-- Alerts injected via JS -->
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="panel inline-ef7a9dfbd9">
+      <div class="panel-header">
+        <div>
+          <h2>Quick Actions</h2>
+          <p>Common administrative tasks</p>
+        </div>
+      </div>
+      <div class="quick-actions-grid">
+        <a href="admin-verify.html" class="qa-btn">
+          <span>🛡️</span>
+          <strong>Verify Users</strong>
+        </a>
+        <a href="admin-listings.html" class="qa-btn">
+          <span>📋</span>
+          <strong>Review Listings</strong>
+        </a>
+        <a href="admin-reports.html" class="qa-btn">
+          <span>📊</span>
+          <strong>Download CSV</strong>
+        </a>
+        <a href="admin-requests.html" class="qa-btn">
+          <span>🔍</span>
+          <strong>Audit Requests</strong>
+        </a>
+      </div>
+    </div>
+  </main>
+  <script src="js/auth.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/api.js"></script>
+  
+  <script>
+    // Format Date
+    function formatDate(dateStr) {
+      if (!dateStr) return "N/A";
+      const d = new Date(dateStr);
+      return d.toLocaleDateString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+    }
+
+    // Status Badge
+    function getStatusBadge(status) {
+      const s = (status || "").toLowerCase();
+      if (s === "pending") return `<span class="badge pending">Pending</span>`;
+      if (s === "approved") return `<span class="badge approved">Approved</span>`;
+      if (s === "collected") return `<span class="badge collected">Collected</span>`;
+      return `<span class="badge">${esc(status || "Unknown")}</span>`;
+    }
+
+    // Load Dashboard Data
+    async function loadDashboard() {
+      try {
+        // Fetch from API
+        const [st, reqs, foods, users] = await Promise.all([
+          api.getAdminStats(),
+          api.getAllRequests(),
+          api.getAllFoods(),
+          api.getUsers()
+        ]);
+
+        // Populate Stats
+        document.getElementById("sUsers").textContent = users.length || 0;
+        document.getElementById("sDonations").textContent = foods.length || 0;
+        document.getElementById("sCompleted").textContent = st.mealsSaved || 0;
+        document.getElementById("sPendingVerify").textContent = st.unverified || 0;
+        document.getElementById("heroPending").textContent = st.unverified || 0;
+
+        // Populate Table
+        const tbody = document.getElementById("recentTableBody");
+        if (reqs && reqs.length > 0) {
+          tbody.innerHTML = reqs.slice(0, 5).map(r => `
+            <tr>
+              <td><strong>${esc(r.recipient || "Unknown")}</strong></td>
+              <td>${esc(r.foodName || "Food Item")}</td>
+              <td><strong>${r.quantity || 1}</strong></td>
+              <td>${getStatusBadge(r.status)}</td>
+            </tr>
+          `).join("");
+        } else {
+          tbody.innerHTML = `<tr><td colspan="4" class="inline-39131469c8">No recent requests found.</td></tr>`;
+        }
+
+        // Populate Alerts
+        const alertsContainer = document.getElementById("alertContainer");
+        const alertItems = [];
+        
+        if (st.unverified > 0) {
+          alertItems.push(`
+            <div class="alert-item">
+              <div class="alert-icon verify">🛡️</div>
+              <div class="alert-content">
+                <h4>Organization Verification</h4>
+                <p><strong>${st.unverified}</strong> organizations are waiting for your approval.</p>
+                <a href="admin-verify.html" class="btn btn-mini">Review Now</a>
+              </div>
+            </div>
+          `);
+        }
+        
+        if (st.duplicates > 0) {
+          alertItems.push(`
+            <div class="alert-item">
+              <div class="alert-icon duplicate">⚠️</div>
+              <div class="alert-content">
+                <h4>Duplicate Requests</h4>
+                <p><strong>${st.duplicates}</strong> suspicious duplicate claims detected.</p>
+                <a href="admin-requests.html" class="btn btn-mini">Check Requests</a>
+              </div>
+            </div>
+          `);
+        }
+
+        if (alertItems.length === 0) {
+          alertItems.push(`
+            <div class="alert-item">
+              <div class="alert-icon system">✅</div>
+              <div class="alert-content">
+                <h4>All Clear!</h4>
+                <p>There are no pending alerts at the moment.</p>
+              </div>
+            </div>
+          `);
+        }
+        
+        alertsContainer.innerHTML = alertItems.join("");
+
+      } catch (err) {
+        console.error("Dashboard error:", err);
+        document.getElementById("sUsers").textContent = "0";
+        document.getElementById("sDonations").textContent = "0";
+        document.getElementById("sCompleted").textContent = "0";
+        document.getElementById("sPendingVerify").textContent = "0";
+        document.getElementById("heroPending").textContent = "0";
+        document.getElementById("recentTableBody").innerHTML = `<tr><td colspan="4" class="inline-39131469c8">No requests found.</td></tr>`;
+        document.getElementById("alertContainer").innerHTML = `
+          <div class="alert-item">
+            <div class="alert-icon system">✅</div>
+            <div class="alert-content">
+              <h4>All Clear!</h4>
+              <p>No pending alerts.</p>
+            </div>
+          </div>`;
+      }
+    }
+
+    // Initialize Auth Check
+    document.addEventListener("DOMContentLoaded", () => {
+      if (window.Auth && Auth.requireRole) {
+        Auth.requireRole("admin");
+      }
+      loadDashboard();
+    });
+  </script>
+</body>
+</html>

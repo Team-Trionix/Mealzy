@@ -1,0 +1,130 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Verify Users — Mealzy Admin</title>
+  
+  
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="page-admin-verify admin-table">
+
+  <aside class="sidebar">
+    <div class="sidebar-brand"><div class="brand-logo-mark"><svg width="18" height="18" viewBox="0 0 24 24" fill="#ffffff"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></div>Mealzy</div>
+    <nav class="sidebar-nav">
+      <a href="admin-dashboard.html">📊 Dashboard</a>
+      <a href="admin-verify.html" class="active">🛡️ Verify Users</a>
+      <a href="admin-listings.html">📋 Monitor Listings</a>
+      <a href="admin-requests.html">🔍 Audit Requests</a>
+      <a href="admin-reports.html">📈 Reports & Analytics</a>
+    </nav>
+    <div class="sidebar-footer">
+      <a href="login.html" class="btn btn-logout">Sign Out</a>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <div class="top-bar">
+      <div class="search-box">
+        <input type="text" placeholder="Search organizations..." />
+      </div>
+    </div>
+
+    <div class="page-title">
+      <h1>Verify Organizations</h1>
+      <p>Verify trusted donors and recipients. A verified check mark appears next to their name.</p>
+    </div>
+
+    <div class="tabs" id="tabs"></div>
+    <div class="panel">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Organization</th>
+            <th>Type</th>
+            <th>Role</th>
+            <th>Joined</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody">
+          <!-- Rows will be injected here -->
+        </tbody>
+      </table>
+    </div>
+  </main>
+  <script src="js/auth.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/api.js"></script>
+  <script>
+    let all = [];
+    let filter = "all";
+
+    function getBadge(role) {
+      return role === "donor" ? `<span class="badge warning">Donor</span>` : `<span class="badge neutral">Recipient</span>`;
+    }
+
+    function render() {
+      const list = filter === "all" ? all
+        : filter === "unverified" ? all.filter(u => !u.verified)
+        : all.filter(u => u.role === filter);
+
+      document.getElementById("tabs").innerHTML = [
+        ["all", "All", all.length],
+        ["donor", "Donors", all.filter(u => u.role === "donor").length],
+        ["recipient", "Recipients", all.filter(u => u.role === "recipient").length],
+        ["unverified", "Unverified", all.filter(u => !u.verified).length],
+      ].map(([key, label, count]) =>
+        `<button class="tab ${key === filter ? "active" : ""}" onclick="setFilter('${key}')">${label} (${count})</button>`
+      ).join("");
+
+      document.getElementById("tableBody").innerHTML = list.map(u => `
+        <tr>
+          <td>
+            <div class="cell-main">
+              <div class="avatar">${esc((u.orgName || "U")[0].toUpperCase())}</div>
+              <div>
+                <strong>${esc(u.orgName)}</strong>
+                <div class="inline-6ecc113f11">${esc(u.address || 'No address')}</div>
+              </div>
+            </div>
+          </td>
+          <td>${esc(u.orgType || 'N/A')}</td>
+          <td>${getBadge(u.role)}</td>
+          <td>${new Date(u.createdAt || Date.now()).toLocaleDateString()}</td>
+          <td>${u.verified ? '<span class="badge success">✓ Verified</span>' : '<span class="badge neutral">Pending</span>'}</td>
+          <td>
+            ${u.verified
+              ? `<button class="btn btn-danger" onclick="toggleVerify('${u.id}', false)">Remove</button>`
+              : `<button class="btn btn-primary" onclick="toggleVerify('${u.id}', true)">Verify</button>`}
+          </td>
+        </tr>
+      `).join("") || `<tr><td colspan="6" class="inline-6772952441">No organizations found.</td></tr>`;
+    }
+
+    function setFilter(f) { filter = f; render(); }
+
+    async function toggleVerify(id, status) {
+      if (!confirm(`Are you sure you want to ${status ? 'verify' : 'remove verification from'} this organization?`)) return;
+      try {
+        await api.setVerified(id, status);
+        alert(status ? "Organization verified!" : "Verification removed.");
+        load();
+      } catch (e) { alert(e.message); }
+    }
+
+    async function load() {
+      try {
+        all = await api.getUsers();
+        render();
+      } catch (e) { 
+        all = [];
+        render();
+      }
+    }
+    load();
+  </script>
+</body>
+</html>
